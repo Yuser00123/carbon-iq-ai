@@ -1,126 +1,154 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { LayoutDashboard, TrendingDown, Users, Award } from 'lucide-react';
 import { useEcoStore } from '@/store/useEcoStore';
-import ScoreCard from '@/components/dashboard/ScoreCard';
-import BreakdownChart from '@/components/dashboard/BreakdownChart';
-import AICoach from '@/components/dashboard/AICoach';
-import EcoGoals from '@/components/dashboard/EcoGoals';
-import CarbonSimulator from '@/components/dashboard/CarbonSimulator';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import AICoach from './AICoach';
+import ScoreEngineUI from './ScoreEngineUI';
+import HabitTracker from './HabitTracker';
+import CarbonJourney from './CarbonJourney';
+import BreakdownChart from './BreakdownChart';
+import CarbonSimulator from './CarbonSimulator';
+import EcoGoals from './EcoGoals';
+import SustainabilityHeatmap from './SustainabilityHeatmap';
+import ReductionRoadmap from './ReductionRoadmap';
+import { Award, Users, TrendingDown, LayoutDashboard } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { WidgetErrorBoundary } from '@/components/ui/error-boundary';
 
+/**
+ * Main Dashboard Page for CarbonIQ AI.
+ * Redesigned for high quality and problem statement alignment.
+ */
 export default function DashboardPage() {
-  const router = useRouter();
-  const user = useEcoStore((state) => state.user);
+  const { user } = useEcoStore();
 
-  useEffect(() => {
-    if (!user.onboarded) {
-      router.push('/calculator');
-    }
-  }, [user.onboarded, router]);
-
-  if (!user.onboarded) return null;
+  if (!user.onboarded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 pt-24">
+        <Card className="p-12 text-center max-w-lg shadow-2xl">
+          <CardHeader>
+            <CardTitle className="text-3xl font-black">Identity Unverified</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground mb-8">
+              Complete your initial environmental architecture analysis to unlock the CarbonIQ dashboard.
+            </p>
+            <a href="/calculator">
+              <Button size="lg" className="w-full">
+                Begin Analysis
+              </Button>
+            </a>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 md:p-12">
-      <div className="max-w-7xl mx-auto">
-        <header className="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-6">
-          <div>
-            <h1 className="text-4xl font-bold mb-2">Welcome back, Eco Explorer</h1>
-            <p className="text-sage/60">Your environmental impact overview</p>
+    <div className="min-h-screen p-6 pt-24 max-w-7xl mx-auto space-y-12">
+      {/* Intelligence Header */}
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+          <div className="flex items-center space-x-2 text-primary font-bold uppercase tracking-widest text-xs mb-2">
+            <LayoutDashboard className="w-4 h-4" />
+            <span>Sustainability Command Center</span>
           </div>
-          <div className="flex items-center space-x-4">
-            <div className="glass px-6 py-3 rounded-2xl border border-emerald/20 flex items-center space-x-3">
-              <Award className="text-gold w-6 h-6" />
-              <div>
-                <p className="text-xs text-sage/40 uppercase">Level {user.level}</p>
-                <p className="font-bold">{user.xp} XP</p>
-              </div>
+          <h1 className="text-4xl font-black mb-2">Impact Intelligence</h1>
+          <p className="text-muted-foreground">Welcome back, Architect. Your sustainability data stream is stable.</p>
+        </motion.div>
+        
+        <div className="flex items-center space-x-4">
+          <Card className="px-6 py-3 flex items-center space-x-3 border-primary/20">
+            <Award className="text-gold w-6 h-6" />
+            <div>
+              <p className="text-[10px] text-muted-foreground uppercase font-black">Carbon Level {user.level}</p>
+              <p className="font-bold">{user.xp.toLocaleString()} XP</p>
             </div>
-          </div>
-        </header>
+          </Card>
+        </div>
+      </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Score & Charts */}
-          <div className="lg:col-span-2 space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <ScoreCard score={user.score} />
-              <div className="glass-card p-8 flex flex-col justify-center">
-                <div className="flex items-center space-x-3 mb-4">
-                  <div className="p-2 bg-emerald/10 rounded-lg">
-                    <TrendingDown className="text-emerald w-6 h-6" />
+      {/* Primary KPI Layer */}
+      <WidgetErrorBoundary>
+        <ScoreEngineUI />
+      </WidgetErrorBoundary>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Column: Analysis & Roadmaps */}
+        <div className="lg:col-span-2 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <WidgetErrorBoundary>
+              <SustainabilityHeatmap />
+            </WidgetErrorBoundary>
+            
+            <Card className="flex flex-col justify-center">
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-3 text-xl">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <TrendingDown className="text-primary w-6 h-6" />
                   </div>
-                  <h3 className="font-bold text-xl">Reduction Target</h3>
-                </div>
-                <p className="text-3xl font-bold mb-2">15% Reduction</p>
-                <p className="text-sage/60 text-sm">Goal: 4.2 tons by Dec 2026</p>
-                <div className="mt-6 w-full h-2 bg-white/5 rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald w-1/3 rounded-full" />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 h-full">
-              <BreakdownChart breakdown={user.breakdown} />
-              <div className="glass-card p-6 flex flex-col">
-                <h3 className="text-xl font-bold mb-6">National Comparison</h3>
-                <div className="space-y-6 flex-1 flex flex-col justify-center">
-                  <ComparisonBar label="You" value={user.score} max={15} color="#4CAF50" />
-                  <ComparisonBar label="National Avg" value={8.5} max={15} color="#A5D6A7" />
-                  <ComparisonBar label="Global Avg" value={4.7} max={15} color="#1B5E20" />
-                </div>
-                <div className="mt-6 p-4 rounded-xl bg-emerald/10 text-emerald text-sm flex items-start space-x-3">
+                  <span>Reduction Target</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-4xl font-black text-primary mb-1">2.4 tons</div>
+                <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Annual Goal</p>
+                
+                <div className="mt-8 p-4 rounded-2xl bg-primary/5 border border-primary/10 text-primary text-sm flex items-start space-x-3">
                   <Users className="w-5 h-5 flex-shrink-0 mt-0.5" />
-                  <p>You are performing <b>better</b> than 68% of users in your region.</p>
+                  <p className="font-medium">You are performing <b>better</b> than 68% of regional architects.</p>
                 </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           </div>
+          
+          <WidgetErrorBoundary>
+            <ReductionRoadmap />
+          </WidgetErrorBoundary>
 
-          {/* Sidebar / AI Coach */}
-          <div className="space-y-8">
+          <WidgetErrorBoundary>
+            <CarbonJourney userData={user} />
+          </WidgetErrorBoundary>
+          
+          <WidgetErrorBoundary>
             <EcoGoals />
-            <CarbonSimulator />
+          </WidgetErrorBoundary>
+        </div>
+
+        {/* Right Column: AI & Engagement */}
+        <div className="space-y-8">
+          <WidgetErrorBoundary>
             <AICoach userData={user} />
-            <div className="glass-card p-6">
-              <h3 className="font-bold mb-4">Quick Actions</h3>
-              <div className="space-y-3">
-                <button className="w-full p-3 rounded-xl border border-white/5 bg-white/5 hover:bg-emerald/10 hover:border-emerald/30 transition-all text-left text-sm">
-                  Log daily green actions
-                </button>
-                <button className="w-full p-3 rounded-xl border border-white/5 bg-white/5 hover:bg-emerald/10 hover:border-emerald/30 transition-all text-left text-sm">
-                  Update home energy profile
-                </button>
-                <button className="w-full p-3 rounded-xl border border-white/5 bg-white/5 hover:bg-emerald/10 hover:border-emerald/30 transition-all text-left text-sm">
-                  View sustainability reports
-                </button>
-              </div>
-            </div>
-          </div>
+          </WidgetErrorBoundary>
+          
+          <WidgetErrorBoundary>
+            <HabitTracker />
+          </WidgetErrorBoundary>
+
+          <WidgetErrorBoundary>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Regional Context</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <BreakdownChart data={user.breakdown} />
+              </CardContent>
+            </Card>
+          </WidgetErrorBoundary>
         </div>
       </div>
-    </div>
-  );
-}
 
-function ComparisonBar({ label, value, max, color }: { label: string, value: number, max: number, color: string }) {
-  return (
-    <div>
-      <div className="flex justify-between text-xs mb-1.5 px-1">
-        <span className="text-sage/60 uppercase tracking-wider">{label}</span>
-        <span className="font-bold">{value} tons</span>
-      </div>
-      <div className="h-4 w-full bg-white/5 rounded-full overflow-hidden p-0.5">
-        <motion.div 
-          initial={{ width: 0 }}
-          animate={{ width: `${(value / max) * 100}%` }}
-          transition={{ duration: 1, delay: 0.5 }}
-          className="h-full rounded-full"
-          style={{ backgroundColor: color }}
-        />
-      </div>
+      {/* Simulator Section */}
+      <section className="pt-12 border-t border-border">
+        <div className="mb-8">
+          <h2 className="text-2xl font-black mb-2">Architectural Simulation</h2>
+          <p className="text-muted-foreground text-sm">Model hypothetical lifestyle shifts to forecast long-term impact.</p>
+        </div>
+        <WidgetErrorBoundary>
+          <CarbonSimulator initialScore={user.score} />
+        </WidgetErrorBoundary>
+      </section>
     </div>
   );
 }

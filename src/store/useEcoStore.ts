@@ -12,6 +12,14 @@ export interface Goal {
   unit: string;
 }
 
+export interface Habit {
+  id: string;
+  title: string;
+  frequency: 'daily' | 'weekly';
+  lastCompleted: string | null;
+  completionCount: number;
+}
+
 export interface UserData {
   onboarded: boolean;
   score: number;
@@ -23,6 +31,7 @@ export interface UserData {
   };
   history: { date: string; score: number }[];
   goals: Goal[];
+  habits: Habit[];
   completedActions: string[];
   badges: string[];
   xp: number;
@@ -36,6 +45,7 @@ interface EcoState {
   setUserData: (data: Partial<UserData>) => void;
   addXP: (amount: number) => void;
   completeAction: (actionId: string, xpReward: number) => void;
+  completeHabit: (habitId: string, xpReward: number) => void;
   addGoal: (goal: Goal) => void;
   updateGoalProgress: (goalId: string, amount: number) => void;
   checkAchievements: () => void;
@@ -53,6 +63,11 @@ const initialUserData: UserData = {
   },
   history: [],
   goals: [],
+  habits: [
+    { id: 'public-transport-daily', title: 'Used Public Transport', frequency: 'daily', lastCompleted: null, completionCount: 0 },
+    { id: 'meatless-day', title: 'Meatless Day', frequency: 'daily', lastCompleted: null, completionCount: 0 },
+    { id: 'recycled-weekly', title: 'Recycled Everything', frequency: 'weekly', lastCompleted: null, completionCount: 0 },
+  ],
   completedActions: [],
   badges: [],
   xp: 0,
@@ -95,6 +110,32 @@ export const useEcoStore = create<EcoState>()(
         });
         get().checkAchievements();
       },
+      completeHabit: (habitId, xpReward) => {
+        set((state) => {
+          const habit = state.user.habits.find(h => h.id === habitId);
+          if (!habit) return state;
+
+          const now = new Date();
+          const lastComp = habit.lastCompleted ? new Date(habit.lastCompleted) : null;
+          
+          // Basic daily check
+          if (lastComp && habit.frequency === 'daily' && lastComp.toDateString() === now.toDateString()) {
+            return state;
+          }
+          
+          const newHabits = state.user.habits.map(h => 
+            h.id === habitId ? { ...h, lastCompleted: now.toISOString(), completionCount: h.completionCount + 1 } : h
+          );
+
+          const newXP = state.user.xp + xpReward;
+          const newLevel = Math.floor(newXP / 1000) + 1;
+          
+          return {
+            user: { ...state.user, habits: newHabits, xp: newXP, level: newLevel }
+          };
+        });
+        get().checkAchievements();
+      },
       addGoal: (goal) => 
         set((state) => ({
           user: { ...state.user, goals: [...state.user.goals, goal] }
@@ -120,7 +161,7 @@ export const useEcoStore = create<EcoState>()(
       resetData: () => set({ user: initialUserData }),
     }),
     {
-      name: 'greenpulse-eco-storage',
+      name: 'carboniq-eco-storage',
     }
   )
 );

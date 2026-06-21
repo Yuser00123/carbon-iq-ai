@@ -1,30 +1,96 @@
 @import "tailwindcss";
 
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --background: #081C15; /* Deep Eco Black */
-  --foreground: #F5FFF5; /* Eco White/Text */
+  --background: #ffffff;
+  --foreground: #081C15;
   
-  --forest-green: #0B3D2E;
-  --emerald-green: #1B5E20;
-  --moss-green: #4CAF50;
-  --sage-green: #A5D6A7;
-  --eco-gold: #C9A227;
-  --card-bg: #0F2E22;
+  --card: #f8fafc;
+  --card-foreground: #081C15;
+  
+  --primary: #1B5E20;
+  --primary-foreground: #ffffff;
+  
+  --secondary: #f1f5f9;
+  --secondary-foreground: #1B5E20;
+  
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  
+  --accent: #A5D6A7;
+  --accent-foreground: #081C15;
+  
+  --destructive: #ef4444;
+  --destructive-foreground: #f8fafc;
+  
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #1B5E20;
+
+  --forest: #0B3D2E;
+  --emerald: #1B5E20;
+  --moss: #4CAF50;
+  --sage: #A5D6A7;
+  --gold: #C9A227;
   
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
 }
 
+.dark {
+  --background: #081C15;
+  --foreground: #F5FFF5;
+  
+  --card: #0F2E22;
+  --card-foreground: #F5FFF5;
+  
+  --primary: #1B5E20;
+  --primary-foreground: #ffffff;
+  
+  --secondary: #0B3D2E;
+  --secondary-foreground: #A5D6A7;
+  
+  --muted: #0F2E22;
+  --muted-foreground: #A5D6A7;
+  
+  --accent: #1B5E20;
+  --accent-foreground: #F5FFF5;
+  
+  --destructive: #7f1d1d;
+  --destructive-foreground: #F5FFF5;
+  
+  --border: rgba(165, 214, 167, 0.1);
+  --input: rgba(165, 214, 167, 0.1);
+  --ring: #4CAF50;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  
-  --color-forest: var(--forest-green);
-  --color-emerald: var(--emerald-green);
-  --color-moss: var(--moss-green);
-  --color-sage: var(--sage-green);
-  --color-gold: var(--eco-gold);
-  --color-card: var(--card-bg);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-forest: var(--forest);
+  --color-emerald: var(--emerald);
+  --color-moss: var(--moss);
+  --color-sage: var(--sage);
+  --color-gold: var(--gold);
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-pulse-slow: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -39,47 +105,55 @@
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground transition-colors duration-300;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
 }
 
 /* Glassmorphism Utilities */
 @utility glass {
-  background: rgba(15, 46, 34, 0.7);
+  background: var(--card);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(165, 214, 167, 0.1);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+}
+
+.dark .glass {
+  background: rgba(15, 46, 34, 0.7);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
 
-@utility glass-border {
-  border: 1px solid rgba(165, 214, 167, 0.2);
-}
-
 @utility glass-card {
-  background: rgba(15, 46, 34, 0.4);
+  background: var(--card);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(165, 214, 167, 0.1);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   transition: all 0.3s ease;
 }
 
+.dark .glass-card {
+  background: rgba(15, 46, 34, 0.4);
+}
+
 @utility glass-card-hover {
-  background: rgba(27, 94, 32, 0.4);
-  border: 1px solid rgba(165, 214, 167, 0.3);
+  background: var(--accent);
+  border: 1px solid var(--primary);
   transform: translateY(-2px);
 }
 
 @utility text-gradient {
-  background: linear-gradient(to right, #A5D6A7, #4CAF50);
+  background: linear-gradient(to right, var(--moss), var(--emerald));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 @utility bg-eco-gradient {
-  background: radial-gradient(circle at center, #1B5E20 0%, #081C15 100%);
+  background: radial-gradient(circle at center, var(--primary) 0%, var(--background) 100%);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -89,9 +163,9 @@ body {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(165, 214, 167, 0.1);
+  background: var(--border);
   border-radius: 10px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(165, 214, 167, 0.2);
+  background: var(--primary);
 }
